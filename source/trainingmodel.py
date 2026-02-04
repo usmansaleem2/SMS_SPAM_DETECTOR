@@ -193,17 +193,25 @@ def evaluate(model, test_rows):
 
 
 def main():
+    print("Starting SMS Spam Detector training...")  # new log
     download_and_extract()
     rows = load_dataset()
     print(f"Loaded messages: {len(rows)}")
 
+    # Calculate average message length
+    avg_len = sum(len(msg) for _, msg in rows) / len(rows)
+    print(f"Average message length: {avg_len:.2f} characters")  # new info
+
     train_rows, test_rows = train_test_split(rows, test_size=0.2, seed=42)
+    print(f"Training on {len(train_rows)} messages, testing on {len(test_rows)} messages")  # new log
+
     vocab = build_vocabulary(train_rows, max_vocab=3000, min_word_freq=2)
     print(f"Vocabulary size: {len(vocab)}")
 
     core_model = train_naive_bayes(train_rows, vocab)
-    metrics = evaluate(core_model, test_rows)
+    print("Model training completed.")  # new log
 
+    metrics = evaluate(core_model, test_rows)
     print("\n=== Evaluation (Test Set) ===")
     print("Confusion Matrix:", metrics["confusion_matrix"])
     print(f"Accuracy : {metrics['accuracy']:.4f}")
@@ -220,13 +228,14 @@ def main():
         "log_prob_spam": core_model["log_prob_spam"],
         "log_prob_ham": core_model["log_prob_ham"],
         "metrics_test": metrics,
+        "average_message_length": avg_len  # new field
     }
 
     with MODEL_PATH.open("w", encoding="utf-8") as f:
-        json.dump(saved, f)
+        json.dump(saved, f, indent=2)  # added indent for readability
 
     print(f"\nSaved model to: {MODEL_PATH}")
-
+    print("Training and evaluation done successfully.")  # new log
 
 if __name__ == "__main__":
     main()
